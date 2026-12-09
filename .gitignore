@@ -1,0 +1,21 @@
+# Secretos y credenciales: nunca deben publicarse
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.keystore
+.git-credentials
+
+# Configuración local de herramientas
+.claude/
+.vscode/
+.idea/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+node_modules/

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Antifaz · Juegos de fiesta</title>
+  <meta name="description" content="Dos juegos de fiesta en un solo celular: El Impostor y Adivina mi personaje. Sin instalar nada.">
+  <meta name="author" content="David Ramos">
+  <meta name="theme-color" content="#120b22">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Antifaz">
+  <meta name="format-detection" content="telephone=no">
+
+  <meta property="og:title" content="Antifaz · Juegos de fiesta">
+  <meta property="og:description" content="El Impostor y Adivina mi personaje, en un solo celular.">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800;900&display=swap">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-screen="" data-chrome="full">
+  <div class="bg" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+  </div>
+
+  <div id="app">
+    <header class="topbar" id="topbar"></header>
+    <main id="view"></main>
+  </div>
+
+  <div id="overlays"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">Antifaz necesita JavaScript activado para funcionar.</div>
+  </noscript>
+
+  <script src="js/data.js" defer></script>
+  <script src="js/sound.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
