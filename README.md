@@ -63,21 +63,6 @@ python3 -m http.server 8000
 
 Para probarlo en tu celular dentro de la misma red Wi-Fi, usa la IP de tu computadora (por ejemplo `http://192.168.1.20:8000`). Algunas funciones, como mantener la pantalla encendida, sólo funcionan con HTTPS, como en GitHub Pages.
 
-## Publicar en GitHub Pages
-
-```bash
-git init
-git add .
-git commit -m "Antifaz: primera versión"
-git branch -M main
-git remote add origin https://github.com/TU-USUARIO/antifaz.git
-git push -u origin main
-```
-
-Luego en GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**.
-
-En uno o dos minutos el juego estará en `https://TU-USUARIO.github.io/antifaz/`.
-
 ## Créditos y licencia
 
 Creado por **David Ramos** ([@DavidRamosV](https://github.com/DavidRamosV)).
