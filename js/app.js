@@ -21,8 +21,8 @@
   const COLORS = ['#ff5c8a', '#ffc53d', '#35e0b0', '#8b6cff', '#4cc9ff', '#ff8a3d',
     '#b4f03a', '#ff6bd6', '#f87171', '#a3a8ff', '#2dd4bf', '#fbbf24'];
   /* En "Adivina mi personaje" se muestran primero las categorías de personajes. */
-  const GUESS_PRIORITY = ['ficcion', 'famosos', 'heroes', 'historicos', 'caricaturas', 'grupos',
-    'mundo', 'eventos', 'peliculas', 'videojuegos', 'animales', 'profesiones'];
+  const GUESS_PRIORITY = ['famosos-mx', 'tele', 'ficcion', 'famosos', 'heroes', 'historia', 'grupos',
+    'peliculas', 'comida', 'mexico', 'mundo', 'fiestas', 'marcas', 'animales', 'profesiones'];
 
   /* ------------------------------------------------------------------------
      Utilidades
@@ -120,6 +120,8 @@
     users: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>'),
     expand: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
     arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    down: svg('<path d="M6 9.5l6 6 6-6"/>'),
+    install: svg('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v7.5M8.8 11.5l3.2 3.2 3.2-3.2M10.5 18.5h3"/>'),
     clock: svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>'),
     skip: svg('<path d="M4 7h3c5 0 5 10 10 10h3M17 14l3 3-3 3M4 17h3c1.5 0 2.5-.8 3.3-2M13.7 9c.8-1.2 1.8-2 3.3-2h3M17 4l3 3-3 3"/>'),
     swap: svg('<path d="M7 7.5h12l-3.5-3.5M17 16.5H5l3.5 3.5"/>'),
@@ -652,6 +654,7 @@
         '<div class="sheet-handle"></div>' +
         `<button class="sheet-item" data-m="help">${ICON.help}<span>¿Cómo se juega?</span></button>` +
         (state.players.length ? `<button class="sheet-item" data-m="players">${ICON.users}<span>Editar jugadores</span></button>` : '') +
+        (Install.installed() ? '' : `<button class="sheet-item" data-m="install">${ICON.install}<span>Instalar como app</span></button>`) +
         (fsOk ? `<button class="sheet-item" data-m="fs">${ICON.expand}<span>${isFs ? 'Salir de pantalla completa' : 'Pantalla completa'}</span></button>` : '') +
         `<button class="sheet-item danger" data-m="restart">${ICON.refresh}<span>Reiniciar todo</span></button>` +
         '<p class="sheet-note">Antifaz no guarda nada: si recargas o cierras la página, todo vuelve a empezar.</p>' +
@@ -664,6 +667,7 @@
       Modal.close(entry);
       const m = b.dataset.m;
       if (m === 'help') openHelp();
+      else if (m === 'install') Install.run();
       else if (m === 'fs') toggleFullscreen();
       else if (m === 'restart') askRestart();
       else if (m === 'players') {
@@ -714,6 +718,164 @@
         '<button class="btn btn-primary btn-block" data-close-help>¡Entendido!</button>',
     });
     $('[data-close-help]', entry.wrap).addEventListener('click', () => { Sound.tap(); Modal.close(entry); });
+  }
+
+  /* ------------------------------------------------------------------------
+     Instalar como app (PWA)
+     ------------------------------------------------------------------------ */
+  const Install = {
+    deferred: null,
+    installed() {
+      return window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        navigator.standalone === true;
+    },
+    isIOS() {
+      return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    },
+    // El botón visible sólo aparece cuando el navegador ofrece instalar o en iPhone/iPad.
+    canOffer() { return !this.installed() && (!!this.deferred || this.isIOS()); },
+    sync() {
+      const b = $('#pl-install');
+      if (b) b.hidden = !this.canOffer();
+    },
+    listen() {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        this.deferred = e;
+        this.sync();
+      });
+      window.addEventListener('appinstalled', () => {
+        this.deferred = null;
+        this.sync();
+        Sound.success();
+        toast('¡Listo! Antifaz ya está en tu pantalla de inicio');
+      });
+    },
+    async run() {
+      if (this.deferred) {
+        const e = this.deferred;
+        this.deferred = null;
+        try {
+          await e.prompt();
+          await e.userChoice;
+        } catch (err) { this.help(); }
+        this.sync();
+        return;
+      }
+      this.help();
+    },
+    help() {
+      const ios = this.isIOS();
+      const entry = Modal.open({
+        className: 'modal--help',
+        html:
+          `<h2 class="modal-title">Instalar Antifaz</h2>` +
+          '<p class="modal-text">Queda como una app más en tu celular: se abre sin el navegador y funciona aunque no haya internet.</p>' +
+          '<ol class="install-steps">' +
+          (ios
+            ? '<li>Abre esta página en <b>Safari</b>.</li>' +
+              '<li>Toca el botón <b>Compartir</b> (el cuadrito con la flecha hacia arriba).</li>' +
+              '<li>Elige <b>Agregar a inicio</b> y luego <b>Agregar</b>.</li>'
+            : '<li>Abre el menú del navegador (los <b>tres puntos</b> ⋮).</li>' +
+              '<li>Toca <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.</li>' +
+              '<li>Confirma y busca el ícono de Antifaz en tu pantalla de inicio.</li>') +
+          '</ol>' +
+          '<button class="btn btn-primary btn-block" data-close-install>Entendido</button>',
+      });
+      $('[data-close-install]', entry.wrap).addEventListener('click', () => { Sound.tap(); Modal.close(entry); });
+    },
+  };
+
+  /* ------------------------------------------------------------------------
+     Teclado en pantalla: mantener visible lo que se escribe
+     ------------------------------------------------------------------------ */
+  // Centra `target` en el área realmente visible de su pantalla: debajo de la barra
+  // superior, encima del pie fijo y encima del teclado (visualViewport).
+  function keepInView(target, smooth = true) {
+    const scroller = target.closest('.screen');
+    if (!scroller) return;
+    const vv = window.visualViewport;
+    const vTop = vv ? vv.offsetTop : 0;
+    const vBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    const box = scroller.getBoundingClientRect();
+    const footer = $('.screen-footer', scroller);
+    const top = Math.max(vTop, box.top);
+    const bottom = Math.min(vBottom, footer ? footer.getBoundingClientRect().top : box.bottom);
+    if (bottom - top < 40) return;
+    const r = target.getBoundingClientRect();
+    const delta = (r.top + r.height / 2) - (top + (bottom - top) / 2);
+    if (Math.abs(delta) < 6) return;
+    scroller.scrollBy({ top: delta, behavior: smooth && !reduceMotion.matches ? 'smooth' : 'auto' });
+  }
+
+  // Mientras `input` tenga el foco, vuelve a centrar `target` cada vez que el teclado
+  // aparece o cambia de tamaño. Devuelve la función que quita los listeners.
+  function followKeyboard(input, target) {
+    const vv = window.visualViewport;
+    let timer = 0;
+    let blurTimer = 0;
+    const later = (ms) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (document.activeElement === input) keepInView(target); }, ms);
+    };
+    const onFocus = () => {
+      clearTimeout(blurTimer);
+      document.body.classList.add('is-typing');
+      later(320);
+    };
+    // Se espera un momento antes de mostrar los créditos otra vez: si el foco se fue
+    // por tocar "Continuar", el botón no debe moverse a mitad del toque.
+    const onBlur = () => {
+      clearTimeout(timer);
+      clearTimeout(blurTimer);
+      blurTimer = setTimeout(() => {
+        if (document.activeElement !== input) document.body.classList.remove('is-typing');
+      }, 400);
+    };
+    const onResize = () => later(90);
+    input.addEventListener('focus', onFocus);
+    input.addEventListener('blur', onBlur);
+    if (vv) vv.addEventListener('resize', onResize);
+    window.addEventListener('resize', onResize);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(blurTimer);
+      document.body.classList.remove('is-typing');
+      input.removeEventListener('focus', onFocus);
+      input.removeEventListener('blur', onBlur);
+      if (vv) vv.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', onResize);
+    };
+  }
+
+  // Indicador flotante "hay más abajo": aparece mientras `target` no se ve y,
+  // al tocarlo, desplaza la pantalla hasta él. Devuelve la función de limpieza.
+  function moreBelow(el, target, label) {
+    const footer = $('.screen-footer', el);
+    if (!footer || !target || !('IntersectionObserver' in window)) return () => {};
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'more-below';
+    pill.innerHTML = `<span>${esc(label)}</span>${ICON.down}`;
+    footer.prepend(pill);
+    let seen = false;
+    const io = new IntersectionObserver(([entry]) => {
+      const visible = entry.isIntersecting;
+      if (visible) seen = true;
+      pill.classList.toggle('is-shown', !visible && !seen);
+      pill.classList.toggle('is-mini', !visible && seen);
+    }, { root: el, rootMargin: `0px 0px -${footer.offsetHeight + 10}px 0px`, threshold: 0.35 });
+    io.observe(target);
+    pill.addEventListener('click', () => {
+      Sound.tap();
+      target.scrollIntoView({ block: 'center', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      target.classList.remove('is-pointed');
+      void target.offsetWidth;
+      target.classList.add('is-pointed');
+    });
+    return () => io.disconnect();
   }
 
   /* ------------------------------------------------------------------------
@@ -781,6 +943,7 @@
         `<div class="hero-logo">${mask('hero-mask')}</div>` +
         '<h1 class="logo-word">Antifaz</h1>' +
         '<p class="hero-tag">Juegos de fiesta en un solo celular</p>' +
+        `<button class="install-btn" type="button" data-action="install" id="pl-install" hidden>${ICON.install}<span>Instalar como app</span></button>` +
         '</header>' +
         '<section class="panel">' +
         '<h2 class="panel-title">¿Quiénes juegan?</h2>' +
@@ -798,7 +961,7 @@
         `<p class="credits">${mask('credits-mask')}<span>Creado por <b>David Ramos</b></span></p>` +
         '</footer>';
     },
-    mount(el) {
+    mount(el, params, ctx) {
       const form = $('#pl-form', el);
       const input = $('#pl-input', el);
       const list = $('#pl-list', el);
@@ -851,11 +1014,17 @@
         renderList(p.id);
         Guard.sync();
         input.focus();
-        const last = list.lastElementChild;
-        if (last) last.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        keepInView(form);
       });
 
+      // Con el teclado abierto, el campo se queda centrado en la parte visible.
+      const stopFollow = followKeyboard(input, form);
+      ctx.cleanup = stopFollow;
+
+      Install.sync();
+
       actions(el, {
+        install: () => { Sound.tap(); Install.run(); },
         remove: (t) => {
           const id = Number(t.dataset.id);
           const li = t.closest('.player-chip');
@@ -958,11 +1127,11 @@
         '<p class="panel-sub">Elige una o mezcla varias.</p>' +
         catGrid(S.cats) +
         '</section>' +
-        '<section class="panel">' +
+        '<section class="panel" id="imp-settings">' +
         stepper('imp', 'Impostores', `Hasta ${maxImpostors(n)} con ${n} jugadores`, S.count) +
         stepper('time', 'Tiempo de la ronda', 'Para decir palabras relacionadas', fmt(S.time)) +
         '<label class="setting setting-toggle">' +
-        '<div class="setting-text"><h3>Pista para el impostor</h3><p>Ve la categoría de la palabra (útil si mezclan varias)</p></div>' +
+        '<div class="setting-text"><h3>Pista para el impostor</h3><p>Al impostor se le muestra la categoría de la palabra secreta</p></div>' +
         `<input type="checkbox" class="switch" id="showcat"${S.showCat ? ' checked' : ''}>` +
         '</label>' +
         '</section>' +
@@ -971,11 +1140,12 @@
         '<button class="btn btn-primary btn-block" data-action="start" id="imp-start">Repartir roles</button>' +
         '</footer>';
     },
-    mount(el) {
+    mount(el, params, ctx) {
       const S = state.impostor;
       const n = state.players.length;
       const max = maxImpostors(n);
       const startBtn = $('#imp-start', el);
+      ctx.cleanup = moreBelow(el, $('#imp-settings', el), 'Tiempo, impostores y pistas');
 
       function refresh() {
         const ok = S.cats.size > 0;
@@ -1059,14 +1229,13 @@
       const dots = R.order.map((id, i) =>
         `<i class="${i < R.index ? 'done' : i === R.index ? 'now' : ''}"></i>`).join('');
       const catChip = `<span class="secret-cat">${R.cat.icon} ${esc(R.cat.name)}</span>`;
-      const impostorSeesCat = R.showCat || !R.multiCat;
 
       const secret = isImp
         ? '<div class="secret secret-impostor"><div class="secret-inner">' +
           `<div class="secret-mask">${mask()}</div>` +
           '<p class="secret-kicker">Tu rol</p>' +
           '<strong class="secret-role">¡Eres el impostor!</strong>' +
-          (impostorSeesCat ? `<p class="secret-hint">Pista: ${catChip}</p>` : '') +
+          (R.showCat ? `<p class="secret-hint">Pista: ${catChip}</p>` : '<p class="secret-hint secret-nohint">Sin pistas esta ronda</p>') +
           '<p class="secret-tip">' +
           (R.count > 1 ? `Hay ${R.count} impostores y no sabes quiénes son los demás. ` : 'Nadie más lo sabe. ') +
           'Escucha y finge que conoces la palabra.</p>' +
@@ -1251,7 +1420,7 @@
         '<div class="chips-row">' +
         `<span class="info-chip">${ICON.clock}${fmt(S.time)}</span>` +
         `<span class="info-chip">${ICON.mask}${R.count} ${plural(R.count, 'impostor', 'impostores')}</span>` +
-        `<span class="info-chip">${R.multiCat ? 'Categorías mezcladas' : `${R.cat.icon} ${esc(R.cat.name)}`}</span>` +
+        `<span class="info-chip">${!R.showCat ? 'Sin pistas' : R.multiCat ? 'Categorías mezcladas' : `${R.cat.icon} ${esc(R.cat.name)}`}</span>` +
         '</div>' +
         '</div>' +
         '<footer class="screen-footer">' +
@@ -1598,7 +1767,7 @@
         '<p class="panel-sub">Personajes, lugares, grupos, eventos… mezclen las que quieran.</p>' +
         catGrid(G.cats, GUESS_PRIORITY) +
         '</section>' +
-        '<section class="panel">' +
+        '<section class="panel" id="g-settings">' +
         stepper('gtime', 'Tiempo por turno', 'Para adivinar con preguntas de sí o no', fmt(G.time)) +
         '<div class="setting">' +
         '<div class="setting-text"><h3>Siguiente turno</h3><p>Toca para cambiar de jugador</p></div>' +
@@ -1612,9 +1781,10 @@
         '<button class="btn btn-primary btn-block" data-action="start" id="g-start"></button>' +
         '</footer>';
     },
-    mount(el) {
+    mount(el, params, ctx) {
       const G = state.guess;
       const startBtn = $('#g-start', el);
+      ctx.cleanup = moreBelow(el, $('#g-settings', el), 'Tiempo y turno');
 
       function refresh() {
         const p = guessPlayer();
@@ -1920,6 +2090,13 @@
     document.addEventListener('contextmenu', (e) => {
       if (e.target.closest('.reveal-stage, .gp, .btn-ver')) e.preventDefault();
     });
+
+    Install.listen();
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service worker:', e));
+      });
+    }
 
     go('players', {}, 'fade');
   }

@@ -1108,9 +1108,31 @@ body[data-screen='players'] .brand {
   gap: 10px;
 }
 
-@media (max-width: 360px) {
+@media (max-width: 380px) {
   .cat-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cat-grid .cat {
+    gap: 7px;
+    padding: 10px 8px;
+    font-size: 0.84rem;
+  }
+
+  .cat-grid .cat-ico {
+    font-size: 1.3rem;
+  }
+}
+
+/* Celulares muy angostos: el ícono va arriba para que el nombre tenga todo el ancho. */
+@media (max-width: 340px) {
+  .cat-grid .cat {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 6px;
+    text-align: center;
   }
 }
 
@@ -1146,6 +1168,12 @@ body[data-screen='players'] .brand {
   flex: none;
   font-size: 1.5rem;
   line-height: 1;
+}
+
+.cat-name {
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .cat-check {
@@ -2997,6 +3025,132 @@ body[data-screen='players'] .brand {
   background: var(--bg);
   text-align: center;
   font-size: 1.1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Aviso flotante "hay más ajustes abajo"
+   -------------------------------------------------------------------------- */
+.more-below {
+  position: absolute;
+  bottom: calc(100% - 6px);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px 9px 18px;
+  border: 1.5px solid rgba(255, 197, 61, 0.55);
+  border-radius: 99px;
+  background: rgba(38, 26, 69, 0.94);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(255, 197, 61, 0.08);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  color: var(--gold);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 12px) scale(0.9);
+  transition: opacity 0.3s var(--ease-out), transform 0.4s var(--spring), padding 0.3s var(--ease-out);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.more-below svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.6;
+}
+
+.more-below.is-shown,
+.more-below.is-mini {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.more-below.is-shown svg {
+  animation: nudgeDown 1.3s var(--ease-out) infinite;
+}
+
+.more-below.is-mini {
+  padding: 8px;
+  opacity: 0.85;
+}
+
+.more-below.is-mini span {
+  display: none;
+}
+
+.more-below:active {
+  transform: translate(-50%, 0) scale(0.94);
+}
+
+@keyframes nudgeDown {
+  0%, 100% { transform: translateY(-2px); }
+  50% { transform: translateY(4px); }
+}
+
+/* Al tocar el aviso, el panel de ajustes se ilumina un momento. */
+.panel.is-pointed {
+  animation: pointed 1.1s var(--ease-out);
+}
+
+@keyframes pointed {
+  0% { box-shadow: 0 0 0 0 rgba(255, 197, 61, 0); }
+  25% { box-shadow: 0 0 0 4px rgba(255, 197, 61, 0.35); border-color: rgba(255, 197, 61, 0.8); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 197, 61, 0); }
+}
+
+.secret-nohint {
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+/* Con el teclado abierto en el celular se ocultan los créditos para dar espacio. */
+@media (pointer: coarse) {
+  body.is-typing .credits {
+    display: none;
+  }
+}
+
+/* Botón para instalar la app (sólo aparece si el navegador lo permite). */
+.install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px auto 0;
+  padding: 8px 16px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--faint);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--soft);
+  cursor: pointer;
+  animation: fadeIn 0.6s both;
+}
+
+.install-btn svg {
+  width: 18px;
+  height: 18px;
+  color: var(--mint);
+}
+
+.install-btn:active {
+  transform: scale(0.96);
+}
+
+.install-steps {
+  margin: 6px 0 18px;
+  padding-left: 22px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+
+.install-steps li + li {
+  margin-top: 8px;
 }
 
 /* --------------------------------------------------------------------------
