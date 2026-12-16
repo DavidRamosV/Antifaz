@@ -29,6 +29,8 @@ Gana el grupo si atrapa a todos los impostores. Si no, ganan ellos.
 - **Nada de la partida se guarda.** No usa `localStorage`, cookies ni servidor. Al recargar, todo vuelve a empezar.
 - **Se instala como app (PWA).** Desde el menú (o el botón **Instalar como app** de la pantalla de inicio) queda en la pantalla principal del celular, se abre sin la barra del navegador y funciona sin internet. El service worker sólo guarda los archivos de la app (HTML, CSS, JS, íconos y tipografías), nunca jugadores ni puntajes. En iPhone se instala desde Safari con **Compartir → Agregar a inicio**.
 - **Protección contra recargas accidentales.** Con jugadores registrados, recargar o cerrar la pestaña pide confirmación. `F5` / `Ctrl+R` / `Cmd+R` abren un aviso propio de "¿Reiniciar el juego?". El botón o gesto de "atrás" del celular navega dentro del juego en lugar de salir. El "jalar para recargar" está desactivado.
+- **Un dinosaurio para cada jugador.** Al escribir un nombre, el jugador recibe un dinosaurio propio (7 especies, varios colores y accesorios) que aparece en la lista, al pasarse el celular, en la ruleta de quién empieza, en la votación y en los resultados. Todos son ilustraciones originales dibujadas con SVG desde código.
+- **Temporada navideña.** Nieve, luces en la parte superior, gorros y cuernos de reno en los dinosaurios, cascabeles al agregar jugadores y una categoría de "Navidad". Todo se quita de una vez cambiando `NAVIDAD` a `false` al inicio de `js/app.js`.
 - **Pensado para celular.** La pantalla se mantiene encendida durante el juego (si el navegador lo permite), hay vibración al revelar y al acabar el tiempo, y en "Adivina mi personaje" la palabra se ajusta para leerse de lejos, también en horizontal.
 - **Sonidos generados en vivo** con Web Audio API: no hay archivos de audio. Se pueden silenciar desde la barra superior.
 - **Sin dependencias ni proceso de compilación**: HTML, CSS y JavaScript puros. Sólo las tipografías (Unbounded y Outfit) se cargan desde Google Fonts. Si no cargan, se usan las del sistema.
@@ -40,6 +42,7 @@ index.html            Página única
 css/styles.css        Estilos y animaciones
 js/data.js            Categorías y palabras (aquí se agregan nuevas)
 js/sound.js           Efectos de sonido sintetizados
+js/dinos.js           Dinosaurios de los jugadores (SVG) y sus accesorios
 js/app.js             Lógica de pantallas y de ambos juegos
 manifest.webmanifest  Datos para instalarla como app (nombre, colores, íconos)
 sw.js                 Service worker: guarda los archivos para usarla sin internet

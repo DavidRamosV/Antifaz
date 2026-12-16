@@ -705,6 +705,7 @@ body[data-screen='players'] .brand {
 }
 
 .hero-logo {
+  position: relative;
   display: grid;
   place-items: center;
   width: 108px;
@@ -892,14 +893,23 @@ body[data-screen='players'] .brand {
   place-items: center;
   width: 34px;
   height: 34px;
+  overflow: hidden;
   border-radius: 50%;
-  background: var(--c, var(--violet));
+  background: #2a1d4a;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c, var(--violet)) 42%, #2a1d4a), #1d1336 75%);
   color: var(--ink);
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 0.92rem;
   line-height: 1;
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c, var(--violet)) 60%, transparent);
+}
+
+.avatar .dino {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .avatar-sm {
@@ -909,8 +919,8 @@ body[data-screen='players'] .brand {
 }
 
 .avatar-lg {
-  width: 58px;
-  height: 58px;
+  width: 72px;
+  height: 72px;
   font-size: 1.4rem;
 }
 
@@ -1573,8 +1583,8 @@ body[data-screen='players'] .brand {
 .cover-avatar {
   display: grid;
   place-items: center;
-  width: 100px;
-  height: 100px;
+  width: 118px;
+  height: 118px;
   border-radius: 50%;
   background: var(--c);
   color: var(--ink);
@@ -1985,45 +1995,30 @@ body[data-screen='players'] .brand {
   to { opacity: 1; transform: none; }
 }
 
-.imp-face {
-  position: relative;
-  width: 78px;
-  height: 78px;
-  margin: 0 auto 12px;
+.imp-dino {
+  width: 104px;
+  height: 104px;
+  margin: -8px auto 6px;
 }
 
-.imp-head {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--c);
-  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.18);
+.imp-dino .dino {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
 }
 
-.imp-mask {
-  position: absolute;
-  left: -8px;
-  top: 14px;
-  width: 94px;
-  color: var(--red);
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+/* El antifaz cae sobre los ojos del dinosaurio. */
+.imp-dino .dino-mask {
+  transform-box: fill-box;
+  transform-origin: center;
   animation: maskDrop 0.6s calc(0.55s + var(--i, 0) * 0.15s) var(--spring) both;
 }
 
 @keyframes maskDrop {
-  from { opacity: 0; transform: translateY(-40px) rotate(-20deg) scale(1.4); }
+  from { opacity: 0; transform: translateY(-40px) rotate(-20deg) scale(1.6); }
   to { opacity: 1; transform: none; }
-}
-
-.imp-smirk {
-  position: absolute;
-  left: 25px;
-  top: 52px;
-  width: 30px;
-  height: 12px;
-  border-bottom: 3.5px solid var(--ink);
-  border-radius: 0 0 50% 50%;
-  transform: rotate(-8deg);
 }
 
 .imp-name {
@@ -3028,6 +3023,246 @@ body[data-screen='players'] .brand {
 }
 
 /* --------------------------------------------------------------------------
+   Dinosaurios en tamaño grande
+   -------------------------------------------------------------------------- */
+.cover-avatar {
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 40%, #2a1d4a), #1d1336 72%);
+}
+
+.cover-avatar .dino {
+  width: 92%;
+  height: 92%;
+}
+
+.starter-dino {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 2px 0 -2px;
+}
+
+.starter-dino:empty {
+  display: none;
+}
+
+.starter-dino .dino,
+.turn-dino .dino {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.starter-dino.landed {
+  animation: dinoHop 0.6s var(--spring);
+}
+
+.turn-dino {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 4px;
+  animation: popIn 0.5s var(--spring) both, dinoBob 2.6s 0.6s ease-in-out infinite;
+}
+
+/* En pantallas bajas el dinosaurio ocupa el lugar del dibujo para que VER quepa. */
+@media (max-height: 740px) {
+  .turn-body .turn-dino + .kicker {
+    margin-top: 0;
+  }
+
+  .turn-body .turn-art {
+    display: none;
+  }
+
+  .turn-dino {
+    width: 84px;
+    height: 84px;
+  }
+}
+
+.vote-card .avatar-lg .dino {
+  width: 94%;
+  height: 94%;
+}
+
+.ge-lead .avatar {
+  display: inline-grid;
+  margin-right: 6px;
+  vertical-align: -8px;
+}
+
+@keyframes dinoHop {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-14px) scale(1.08, 0.94); }
+  70% { transform: translateY(0) scale(0.96, 1.05); }
+  100% { transform: none; }
+}
+
+@keyframes dinoBob {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-5px) rotate(-2deg); }
+}
+
+/* --------------------------------------------------------------------------
+   Temporada navideña (body.xmas)
+   -------------------------------------------------------------------------- */
+body.xmas .b2 {
+  background: radial-gradient(circle, rgba(255, 51, 85, 0.34) 0%, rgba(255, 51, 85, 0) 62%);
+}
+
+body.xmas .b3 {
+  background: radial-gradient(circle, rgba(46, 204, 113, 0.16) 0%, rgba(46, 204, 113, 0) 62%);
+}
+
+/* Nieve */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow i {
+  position: absolute;
+  top: -20px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--o);
+  animation: snowFall linear infinite;
+  will-change: transform;
+}
+
+.snow i.big {
+  background: none;
+  color: #fff;
+}
+
+.snow i .flake {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes snowFall {
+  from { transform: translate3d(0, -5vh, 0) rotate(0deg); }
+  to { transform: translate3d(var(--dx), 108vh, 0) rotate(200deg); }
+}
+
+/* Guirnalda de luces */
+.xmas-lights {
+  position: fixed;
+  top: var(--safe-top);
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: 28px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.xmas-lights svg {
+  display: block;
+}
+
+.xmas-lights .glow {
+  opacity: 0.35;
+  filter: blur(3px);
+}
+
+.xmas-lights .bulb {
+  animation: twinkle 1.7s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+body.xmas #app {
+  padding-top: calc(var(--safe-top) + 14px);
+}
+
+body.xmas[data-chrome='none'] #app {
+  padding-top: var(--safe-top);
+}
+
+body.xmas[data-chrome='none'] .xmas-lights,
+body.xmas[data-chrome='none'] .snow {
+  display: none;
+}
+
+/* Gorro de Santa en el logo */
+.xmas-hat {
+  position: absolute;
+  top: -34px;
+  right: -22px;
+  width: 70px;
+  transform: rotate(24deg);
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25));
+  animation: hatIn 0.7s 0.7s var(--spring) both;
+}
+
+@keyframes hatIn {
+  from { opacity: 0; transform: translateY(-30px) rotate(-10deg) scale(1.3); }
+  to { opacity: 1; transform: rotate(24deg); }
+}
+
+.brand-ico {
+  position: relative;
+  display: inline-flex;
+}
+
+.brand-hat {
+  position: absolute;
+  top: -10px;
+  right: -9px;
+  width: 22px;
+  transform: rotate(22deg);
+}
+
+/* Sello "Edición navideña" */
+.xmas-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(232, 52, 63, 0.28), rgba(34, 179, 90, 0.28));
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  color: #fff;
+  animation: rise 0.7s 0.35s var(--ease-out) both;
+}
+
+.xmas-badge .flake {
+  width: 14px;
+  height: 14px;
+  color: #cfe9ff;
+  animation: spinSlow 8s linear infinite;
+}
+
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+
+/* Ramita de muérdago junto a los títulos de los paneles */
+body.xmas .panel-title::after {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 17px;
+  margin-left: 8px;
+  vertical-align: -1px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 17'%3E%3Cpath d='M12 9C9 3 4 2 1 3c2 1 2 4 4 5-2 1-2 3-1 4 3 0 6-1 8-3z' fill='%2322b35a'/%3E%3Cpath d='M12 9c3-6 8-7 11-6-2 1-2 4-4 5 2 1 2 3 1 4-3 0-6-1-8-3z' fill='%2318934a'/%3E%3Ccircle cx='10' cy='11.5' r='2.6' fill='%23ff3b4e'/%3E%3Ccircle cx='14.3' cy='11.8' r='2.6' fill='%23e8343f'/%3E%3Ccircle cx='12.2' cy='8.2' r='2.4' fill='%23ff5a6a'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* --------------------------------------------------------------------------
    Aviso flotante "hay más ajustes abajo"
    -------------------------------------------------------------------------- */
 .more-below {
@@ -3168,5 +3403,9 @@ body[data-screen='players'] .brand {
 
   .cover {
     transition-duration: 0.2s !important;
+  }
+
+  .snow {
+    display: none;
   }
 }

@@ -104,6 +104,13 @@
     src.stop(t0 + dur + 0.05);
   }
 
+  /** Campana: tono con parciales inarmónicos que se apagan rápido. */
+  function bell(freq, delay, vol) {
+    tone({ freq, type: 'sine', dur: 0.9, vol, delay, attack: 0.003 });
+    tone({ freq: freq * 2.76, type: 'sine', dur: 0.4, vol: vol * 0.35, delay, attack: 0.003 });
+    tone({ freq: freq * 5.4, type: 'sine', dur: 0.18, vol: vol * 0.18, delay, attack: 0.002 });
+  }
+
   const Sound = {
     unlock() { ensure(); },
     isMuted() { return muted; },
@@ -121,6 +128,16 @@
     add() {
       tone({ freq: 523, type: 'triangle', dur: 0.12, vol: 0.16 });
       tone({ freq: 784, type: 'triangle', dur: 0.18, vol: 0.16, delay: 0.07 });
+    },
+    /** Cascabeles navideños (al agregar jugadores en temporada). */
+    jingle() {
+      [0, 0.075, 0.15].forEach((d, i) => {
+        noise({ type: 'highpass', freq: 6500, q: 0.7, dur: 0.08, vol: 0.06, delay: d });
+        tone({ freq: 2093 + i * 140, type: 'sine', dur: 0.1, vol: 0.03, delay: d });
+        tone({ freq: 3136 + i * 110, type: 'sine', dur: 0.08, vol: 0.02, delay: d + 0.01 });
+      });
+      bell(1318.5, 0.02, 0.09);
+      bell(1975.5, 0.12, 0.06);
     },
     remove() {
       tone({ freq: 520, slideTo: 260, type: 'sine', dur: 0.16, vol: 0.16 });

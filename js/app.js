@@ -11,17 +11,18 @@
   /* ------------------------------------------------------------------------
      Configuración
      ------------------------------------------------------------------------ */
-  const CATS = window.CATEGORIES || [];
+  /* Temporada navideña: nieve, luces, gorros en los dinosaurios, cascabeles y
+     la categoría "Navidad". Cambiar a false para quitarla toda de una vez. */
+  const NAVIDAD = true;
+  const CATS = (window.CATEGORIES || []).filter((c) => !c.season || (c.season === 'navidad' && NAVIDAD));
   const NAME_MAX = 16;
   const MAX_PLAYERS = 20;
   const MIN_IMPOSTOR = 3;
   const MIN_GUESS = 2;
   const IMP_TIME = { min: 30, max: 600, step: 30 };
   const GUESS_TIME = { min: 30, max: 300, step: 15 };
-  const COLORS = ['#ff5c8a', '#ffc53d', '#35e0b0', '#8b6cff', '#4cc9ff', '#ff8a3d',
-    '#b4f03a', '#ff6bd6', '#f87171', '#a3a8ff', '#2dd4bf', '#fbbf24'];
   /* En "Adivina mi personaje" se muestran primero las categorías de personajes. */
-  const GUESS_PRIORITY = ['famosos-mx', 'tele', 'ficcion', 'famosos', 'heroes', 'historia', 'grupos',
+  const GUESS_PRIORITY = ['navidad', 'famosos-mx', 'tele', 'ficcion', 'famosos', 'heroes', 'historia', 'grupos',
     'peliculas', 'comida', 'mexico', 'mundo', 'fiestas', 'marcas', 'animales', 'profesiones'];
 
   /* ------------------------------------------------------------------------
@@ -58,10 +59,6 @@
   }
   function vibrate(pattern) {
     try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) { /* sin vibración */ }
-  }
-  function initial(name) {
-    const ch = Array.from(String(name).trim())[0] || '?';
-    return ch.toLocaleUpperCase('es');
   }
   function bump(el) {
     if (!el) return;
@@ -199,11 +196,54 @@
   const playerById = (id) => state.players.find((p) => p.id === id);
   const maxImpostors = (n) => Math.max(1, Math.floor((n - 1) / 2));
 
-  function nextColor() {
-    const used = new Set(state.players.map((p) => p.color));
-    const free = COLORS.filter((c) => !used.has(c));
-    return free.length ? free[0] : COLORS[state.nextId % COLORS.length];
+  /* ------------------------------------------------------------------------
+     Dinosaurio de cada jugador
+     Rubi y Diamond siempre son el de cuello largo (rosa y azul). Los demás
+     reciben uno al azar, sin repetir especie hasta agotarlas y sin repetir
+     nunca la misma combinación de especie y color.
+     ------------------------------------------------------------------------ */
+  const RESERVED_DINOS = { rubi: 'rosa', ruby: 'rosa', diamond: 'azul' };
+
+  function nameWords(name) {
+    return String(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   }
+
+  function leastUsed(ids, used) {
+    const count = {};
+    used.forEach((u) => { count[u] = (count[u] || 0) + 1; });
+    const min = Math.min(...ids.map((id) => count[id] || 0));
+    return pick(ids.filter((id) => (count[id] || 0) === min));
+  }
+
+  function assignDino(name) {
+    const others = state.players.map((p) => p.dino);
+    const acc = leastUsed(Dinos.accIds, others.map((d) => d.acc));
+    const special = nameWords(name).find((w) => RESERVED_DINOS[w]);
+    if (special) return { species: 'cuello', color: RESERVED_DINOS[special], acc };
+
+    const reserved = new Set(Object.values(RESERVED_DINOS).map((c) => 'cuello|' + c));
+    const used = new Set(others.map((d) => d.species + '|' + d.color));
+    const bySpecies = {};
+    const byColor = {};
+    others.forEach((d) => {
+      bySpecies[d.species] = (bySpecies[d.species] || 0) + 1;
+      byColor[d.color] = (byColor[d.color] || 0) + 1;
+    });
+    let best = [];
+    let bestScore = Infinity;
+    Dinos.speciesIds.forEach((species) => Dinos.colorIds.forEach((color) => {
+      const key = species + '|' + color;
+      if (reserved.has(key) || used.has(key)) return;
+      const score = (bySpecies[species] || 0) * 100 + (byColor[color] || 0);
+      if (score < bestScore) { bestScore = score; best = []; }
+      if (score === bestScore) best.push({ species, color });
+    }));
+    const d = best.length ? pick(best) : { species: pick(Dinos.speciesIds), color: pick(Dinos.colorIds) };
+    return { species: d.species, color: d.color, acc };
+  }
+
+  const dinoArt = (p, opts) => (p && p.dino ? Dinos.render(p.dino, Object.assign({ xmas: NAVIDAD }, opts)) : '');
 
   /** Saca una palabra al azar sin repetir en la sesión (hasta agotar la lista). */
   function drawWord(catIds, avoid) {
@@ -433,7 +473,9 @@
     if (reduceMotion.matches) return;
     const layer = document.createElement('div');
     layer.className = 'confetti';
-    const colors = ['#ffc53d', '#ff5c8a', '#35e0b0', '#8b6cff', '#4cc9ff', '#ffffff', '#ff8a3d'];
+    const colors = NAVIDAD
+      ? ['#ff3b5c', '#22b35a', '#ffd84d', '#ffffff', '#e8343f', '#7ee08a', '#ffffff']
+      : ['#ffc53d', '#ff5c8a', '#35e0b0', '#8b6cff', '#4cc9ff', '#ffffff', '#ff8a3d'];
     const n = count || 110;
     for (let i = 0; i < n; i++) {
       const p = document.createElement('i');
@@ -618,7 +660,7 @@
   function buildTopbar() {
     $('#topbar').innerHTML =
       `<button class="icon-btn" id="tb-back" aria-label="Atrás">${ICON.back}</button>` +
-      `<div class="brand">${mask('brand-mask')}<span>Antifaz</span></div>` +
+      `<div class="brand"><span class="brand-ico">${mask('brand-mask')}${NAVIDAD ? Dinos.santaHat('brand-hat') : ''}</span><span>Antifaz</span></div>` +
       '<div class="tb-actions">' +
       `<button class="icon-btn" id="tb-sound" aria-label="Silenciar sonidos">${ICON.soundOn}</button>` +
       `<button class="icon-btn" id="tb-menu" aria-label="Menú">${ICON.menu}</button>` +
@@ -658,7 +700,7 @@
         (fsOk ? `<button class="sheet-item" data-m="fs">${ICON.expand}<span>${isFs ? 'Salir de pantalla completa' : 'Pantalla completa'}</span></button>` : '') +
         `<button class="sheet-item danger" data-m="restart">${ICON.refresh}<span>Reiniciar todo</span></button>` +
         '<p class="sheet-note">Antifaz no guarda nada: si recargas o cierras la página, todo vuelve a empezar.</p>' +
-        '<p class="sheet-credits">Antifaz · Creado por <b>David Ramos</b></p>',
+        `<p class="sheet-credits">Antifaz · Creado por <b>David Ramos</b>${NAVIDAD ? ' · ¡Felices fiestas!' : ''}</p>`,
     });
     entry.wrap.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-m]');
@@ -930,8 +972,10 @@
       '</div></div>';
   }
 
+  // Los avatares chicos muestran el retrato; el grande, el dinosaurio completo.
   const avatar = (p, cls) =>
-    `<span class="avatar ${cls || ''}" style="--c:${p.color}">${esc(initial(p.name))}</span>`;
+    `<span class="avatar ${cls || ''}" style="--c:${p.color}" title="${esc(p.name)}">` +
+    `${dinoArt(p, { portrait: cls !== 'avatar-lg' })}</span>`;
 
   /* ------------------------------------------------------------------------
      PANTALLA: Jugadores
@@ -940,9 +984,10 @@
     render() {
       return '<div class="screen-body">' +
         '<header class="hero">' +
-        `<div class="hero-logo">${mask('hero-mask')}</div>` +
+        `<div class="hero-logo">${mask('hero-mask')}${NAVIDAD ? Dinos.santaHat('xmas-hat') : ''}</div>` +
         '<h1 class="logo-word">Antifaz</h1>' +
         '<p class="hero-tag">Juegos de fiesta en un solo celular</p>' +
+        (NAVIDAD ? `<p class="xmas-badge">${SNOWFLAKE}<span>Edición navideña</span>${SNOWFLAKE}</p>` : '') +
         `<button class="install-btn" type="button" data-action="install" id="pl-install" hidden>${ICON.install}<span>Instalar como app</span></button>` +
         '</header>' +
         '<section class="panel">' +
@@ -1006,10 +1051,11 @@
           toast(`Máximo ${MAX_PLAYERS} jugadores`);
           return;
         }
-        const p = { id: state.nextId++, name, color: nextColor() };
+        const dino = assignDino(name);
+        const p = { id: state.nextId++, name, dino, color: Dinos.hex(dino.color) };
         state.players.push(p);
         input.value = '';
-        Sound.add();
+        if (NAVIDAD) Sound.jingle(); else Sound.add();
         vibrate(10);
         renderList(p.id);
         Guard.sync();
@@ -1258,7 +1304,7 @@
         `<div class="cover is-idle" id="rv-cover" tabindex="0" role="button" aria-label="Desliza hacia arriba para ver tu rol" style="--c:${p.color}">` +
         '<div class="cover-pattern"></div>' +
         '<div class="cover-content">' +
-        `<span class="cover-avatar">${esc(initial(p.name))}</span>` +
+        `<span class="cover-avatar">${dinoArt(p)}</span>` +
         `<span class="cover-title">Sólo para ${esc(p.name)}</span>` +
         '</div>' +
         '<div class="cover-hint"><span class="chevrons"><i></i><i></i><i></i></span>Desliza hacia arriba</div>' +
@@ -1414,6 +1460,7 @@
         '<p class="lead">Por turnos, cada quien dice <b>una palabra</b> relacionada con la palabra secreta. El impostor tiene que disimular.</p>' +
         '<div class="starter">' +
         '<span class="kicker">Empieza</span>' +
+        '<span class="starter-dino" id="starter-dino"></span>' +
         '<span class="starter-name" id="starter">&nbsp;</span>' +
         '<span class="starter-sub">y luego sigan en círculo</span>' +
         '</div>' +
@@ -1438,9 +1485,12 @@
       let timer = 0;
       let cancelled = false;
 
+      const dinoEl = $('#starter-dino', el);
       const show = (p) => {
         nameEl.textContent = p.name;
         nameEl.style.setProperty('--c', p.color);
+        dinoEl.innerHTML = dinoArt(p);
+        dinoEl.style.setProperty('--c', p.color);
       };
       const run = () => {
         if (cancelled) return;
@@ -1454,6 +1504,7 @@
         } else {
           show(starter);
           nameEl.classList.add('landed');
+          dinoEl.classList.add('landed');
           Sound.land();
           vibrate(25);
           btn.disabled = false;
@@ -1674,11 +1725,7 @@
         imps.map((p, i) => {
           const caught = R.accused.includes(p.id);
           return `<div class="imp-card" style="--c:${p.color};--i:${i}">` +
-            '<div class="imp-face">' +
-            '<span class="imp-head"></span>' +
-            `${mask('imp-mask')}` +
-            '<span class="imp-smirk"></span>' +
-            '</div>' +
+            `<div class="imp-dino">${dinoArt(p, { mask: true })}</div>` +
             `<strong class="imp-name">${esc(p.name)}</strong>` +
             (R.outcome === 'none' ? '<span class="imp-tag">Impostor</span>'
               : `<span class="imp-tag ${caught ? 'caught' : 'escaped'}">${caught ? 'Atrapado' : 'Escapó'}</span>`) +
@@ -1834,6 +1881,7 @@
       const p = guessPlayer();
       return '<div class="screen-body turn-body">' +
         '<div class="turn-head">' +
+        `<div class="turn-dino" style="--c:${p.color}">${dinoArt(p)}</div>` +
         '<p class="kicker">Turno de</p>' +
         `<h1 class="turn-name" style="--c:${p.color}">${esc(p.name)}</h1>` +
         '</div>' +
@@ -2034,7 +2082,7 @@
         `<div class="ge ${win ? 'ge-win' : 'ge-lose'}">` +
         `<div class="ge-badge">${win ? ART.star : ART.clock}</div>` +
         `<p class="kicker">${win ? '¡Lo adivinaste!' : 'Se acabó el tiempo'}</p>` +
-        `<p class="ge-lead"><b style="color:${p.color}">${esc(p.name)}</b>, eras…</p>` +
+        `<p class="ge-lead">${p.dino ? avatar(p, 'avatar-sm') : ''}<b style="color:${p.color}">${esc(p.name)}</b>, eras…</p>` +
         `<strong class="ge-word" id="ge-word">${esc(cur.word)}</strong>` +
         `<span class="secret-cat">${cur.cat.icon} ${esc(cur.cat.name)}</span>` +
         `<p class="ge-detail">${win ? `Lo lograste en <b>${fmt(cur.elapsed)}</b>` : 'Esta vez no fue'}` +
@@ -2059,6 +2107,56 @@
       });
     },
   };
+
+  /* ------------------------------------------------------------------------
+     Decoración navideña: nieve que cae y una guirnalda de luces arriba
+     ------------------------------------------------------------------------ */
+  const SNOWFLAKE = '<svg class="flake" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-10V10M-8.7-5L8.7 5M-8.7 5L8.7-5M0-10l-3-3M0-10l3-3M0 10l-3 3M0 10l3 3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>';
+
+  function decorate() {
+    document.body.classList.add('xmas');
+    const r = (a, b) => a + Math.random() * (b - a);
+
+    const snow = document.createElement('div');
+    snow.className = 'snow';
+    snow.setAttribute('aria-hidden', 'true');
+    let flakes = '';
+    for (let i = 0; i < 34; i++) {
+      const big = i % 8 === 0;
+      flakes += `<i class="${big ? 'big' : ''}" style="left:${r(0, 100).toFixed(1)}%;` +
+        `--s:${(big ? r(10, 14) : r(2.5, 5.5)).toFixed(1)}px;--o:${(big ? r(0.25, 0.45) : r(0.3, 0.8)).toFixed(2)};` +
+        `--dx:${r(-40, 40).toFixed(0)}px;animation-duration:${r(9, 19).toFixed(1)}s;` +
+        `animation-delay:-${r(0, 19).toFixed(1)}s">${big ? SNOWFLAKE : ''}</i>`;
+    }
+    snow.innerHTML = flakes;
+    document.body.insertBefore(snow, $('#app'));
+
+    // Guirnalda: un cable que cuelga entre puntos y un foco en cada curva.
+    const SEG = 46;
+    const width = Math.max(screen.width || 0, screen.height || 0, window.innerWidth, 800) + SEG;
+    const n = Math.ceil(width / SEG);
+    const bulbs = ['#ff4d5e', '#3ddc84', '#ffd34d', '#5cc8ff'];
+    let wire = 'M0 3';
+    let lights = '';
+    for (let i = 0; i < n; i++) {
+      const x = i * SEG;
+      wire += `Q${x + SEG / 2} 15 ${x + SEG} 3`;
+      const cx = x + SEG / 2;
+      const c = bulbs[i % bulbs.length];
+      const tilt = i % 2 ? 12 : -12;
+      lights += `<g class="bulb" style="--c:${c};animation-delay:${((i % 4) * 0.42).toFixed(2)}s" transform="rotate(${tilt} ${cx} 9)">` +
+        `<circle class="glow" cx="${cx}" cy="17" r="9" fill="${c}"/>` +
+        `<rect x="${cx - 2.6}" y="8" width="5.2" height="4.5" rx="1.2" fill="#2f4a3a"/>` +
+        `<ellipse class="glass" cx="${cx}" cy="17.5" rx="4.2" ry="6" fill="${c}"/>` +
+        `<ellipse cx="${cx - 1.4}" cy="15.5" rx="1.2" ry="2" fill="#fff" opacity=".6"/></g>`;
+    }
+    const garland = document.createElement('div');
+    garland.className = 'xmas-lights';
+    garland.setAttribute('aria-hidden', 'true');
+    garland.innerHTML = `<svg width="${n * SEG}" height="28" viewBox="0 0 ${n * SEG} 28">` +
+      `<path d="${wire}" fill="none" stroke="#1d3b2c" stroke-width="2"/>${lights}</svg>`;
+    document.body.insertBefore(garland, $('#app'));
+  }
 
   /* ------------------------------------------------------------------------
      Arranque
@@ -2091,6 +2189,7 @@
       if (e.target.closest('.reveal-stage, .gp, .btn-ver')) e.preventDefault();
     });
 
+    if (NAVIDAD) decorate();
     Install.listen();
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener('load', () => {

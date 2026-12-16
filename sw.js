@@ -9,7 +9,7 @@
    versión más reciente para la siguiente vez que se abra la app.
    Al publicar cambios grandes, sube VERSION para limpiar lo anterior.
    ========================================================================== */
-const VERSION = 'antifaz-v2';
+const VERSION = 'antifaz-v3';
 
 const SHELL = [
   './',
@@ -18,6 +18,7 @@ const SHELL = [
   './css/styles.css',
   './js/data.js',
   './js/sound.js',
+  './js/dinos.js',
   './js/app.js',
   './assets/icon.svg',
   './assets/icon-192.png',

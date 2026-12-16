@@ -4,9 +4,22 @@
    Enfoque: referencias de México y cultura general (nada de nicho).
    Para agregar una categoría nueva basta con añadir un objeto a la lista:
      { id: 'unico', name: 'Nombre visible', icon: '🙂', words: ['...', ...] }
-   Todas las categorías sirven para ambos modos de juego.
+   Todas las categorías sirven para ambos modos de juego. Las que llevan
+   `season` sólo aparecen en su temporada (ver NAVIDAD en js/app.js).
    ========================================================================== */
 window.CATEGORIES = [
+  {
+    // De temporada: sólo aparece mientras NAVIDAD esté activo en js/app.js.
+    id: 'navidad', name: 'Navidad', icon: '🎄', season: 'navidad',
+    words: ['Árbol de Navidad', 'Esfera navideña', 'Flor de Nochebuena', 'Nacimiento', 'Niño Dios', 'Villancicos',
+      'Calcetín navideño', 'Muérdago', 'Bastón de caramelo', 'Reno', 'Rodolfo el reno', 'Trineo', 'Muñeco de nieve',
+      'Intercambio de regalos', 'Cena de Nochebuena', 'Romeritos', 'Bacalao a la vizcaína', 'Pavo navideño',
+      'Pierna al horno', 'Ensalada de manzana', 'Galletas de jengibre', 'Luces de colores', 'Estrella de Belén',
+      'Aguinaldo', 'Pastores', 'Luces de bengala', 'Chimenea', 'Corona navideña', 'Elfo', 'Carta a Santa', 'Nieve',
+      'Campanas', 'Papel de regalo', 'Misa de gallo', 'Suéter navideño', 'Cascanueces', 'Las 12 uvas', 'Recalentado',
+      'Brindis', 'Sidra', 'Pino', 'Heno y musgo', 'Mamá Noel', 'El tamborilero', 'Gorro de Santa',
+      'Noche de paz']
+  },
   {
     id: 'comida', name: 'Comida mexicana', icon: '🌮',
     words: ['Tacos al pastor', 'Pozole', 'Tamales', 'Enchiladas', 'Chilaquiles', 'Mole', 'Quesadillas', 'Sopes',
